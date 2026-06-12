@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkey Tag</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#bbf7d0 2px, transparent 2px);
+            background-size: 30px 30px;
+            overflow-x: hidden;
+        }
+        h1 {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        /* 3D Button Push Effect */
+        .sound-btn {
+            transition: all 0.1s ease;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .sound-btn:active, .sound-btn.active-state {
+            transform: translateY(8px);
+            box-shadow: 0 0px 0 0 #000 inset !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4">
+
+    <header class="text-center mb-10 mt-4">
+        <h1 class="text-4xl md:text-6xl text-green-600 drop-shadow-md mb-2">Monkey Tag</h1>
+        <p class="text-gray-600 text-lg md:text-xl font-bold bg-white px-4 py-1 rounded-full inline-block shadow-sm mb-4">
+            ✨ 100% Family Friendly ✨
+        </p>
+        
+        <!-- Game Controls -->
+        <div class="bg-white p-4 rounded-2xl shadow-md max-w-2xl mx-auto flex flex-wrap justify-center gap-2 items-center">
+            <span class="font-bold text-gray-700 mr-2">Mode:</span>
+            <button id="btn-freeplay" class="px-4 py-2 bg-green-500 text-white rounded-full font-bold hover:bg-green-600 focus:outline-none ring-2 ring-offset-2 ring-green-500 transition-all">Free Play</button>
+            <button id="btn-memory" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-full font-bold hover:bg-gray-300 focus:outline-none transition-all">Meme Memory</button>
+            <button id="btn-whack" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-full font-bold hover:bg-gray-300 focus:outline-none transition-all">Whack-a-Meme</button>
+        </div>
+        <div id="game-status" class="text-xl font-bold text-blue-600 mt-4 h-8 transition-colors"></div>
+    </header>
+
+    <main class="w-full max-w-4xl">
+        <div id="sound-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <!-- Buttons will be injected here by JavaScript -->
+        </div>
+    </main>
+
+    <script>
+        // --- Soundboard Data with Actual Audio URLs ---
+        const sounds = [
+            { name: "Bruh", icon: "🤦‍♂️", color: "bg-blue-500", shadow: "shadow-[#1e3a8a]", url: "https://www.myinstants.com/media/sounds/movie_1.mp3" },
+            { name: "Airhorn", icon: "📯", color: "bg-red-500", shadow: "shadow-[#7f1d1d]", url: "https://www.myinstants.com/media/sounds/mlg-airhorn.mp3" },
+            { name: "Yippee!", icon: "🎉", color: "bg-green-500", shadow: "shadow-[#14532d]", url: "https://www.myinstants.com/media/sounds/yippee-tbh.mp3" },
+            { name: "Wah Wah", icon: "🎺", color: "bg-purple-500", shadow: "shadow-[#4c1d95]", url: "https://www.myinstants.com/media/sounds/sadtrombone.mp3" },
+            { name: "Oof", icon: "🧱", color: "bg-yellow-400", shadow: "shadow-[#713f12]", textColor: "text-yellow-900", url: "https://www.myinstants.com/media/sounds/roblox-death-sound_1.mp3" },
+            { name: "Vine Boom", icon: "💥", color: "bg-rose-500", shadow: "shadow-[#881337]", url: "https://www.myinstants.com/media/sounds/vine-boom.mp3" },
+            { name: "Taco Bell", icon: "🔔", color: "bg-pink-500", shadow: "shadow-[#831843]", url: "https://www.myinstants.com/media/sounds/taco-bell-bong-sfx.mp3" },
+            { name: "Sheesh", icon: "🥶", color: "bg-teal-400", shadow: "shadow-[#134e4a]", textColor: "text-teal-950", url: "https://www.myinstants.com/media/sounds/sheesh.mp3" },
+            { name: "Dramatic", icon: "😱", color: "bg-orange-500", shadow: "shadow-[#7c2d12]", url: "https://www.myinstants.com/media/sounds/dun-dun-dun.mp3" },
+            { name: "Crickets", icon: "🦗", color: "bg-emerald-600", shadow: "shadow-[#064e3b]", url: "https://www.myinstants.com/media/sounds/crickets.mp3" },
+            { name: "Nope.", icon: "🙅", color: "bg-indigo-500", shadow: "shadow-[#312e81]", url: "https://www.myinstants.com/media/sounds/engineer_no01.mp3" },
+            { name: "Wow!", icon: "😲", color: "bg-cyan-500", shadow: "shadow-[#164e63]", url: "https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3" },
+            { name: "Error", icon: "❌", color: "bg-red-600", shadow: "shadow-[#450a0a]", url: "https://www.myinstants.com/media/sounds/windows-xp-error.mp3" },
+            { name: "Level Up", icon: "⭐", color: "bg-yellow-300", shadow: "shadow-[#713f12]", textColor: "text-yellow-900", url: "https://www.myinstants.com/media/sounds/1-up.mp3" },
+            { name: "Hello There", icon: "👋", color: "bg-sky-400", shadow: "shadow-[#0c4a6e]", textColor: "text-sky-950", url: "https://www.myinstants.com/media/sounds/obi-wan-hello-there.mp3" },
+            { name: "Run!", icon: "🏃", color: "bg-fuchsia-500", shadow: "shadow-[#4a044e]", url: "https://www.myinstants.com/media/sounds/run-vine-sound-effect_1.mp3" }
+        ];
+
+        // --- Render the Soundboard ---
+        const grid = document.getElementById('sound-grid');
+        const buttonElements = []; // Store buttons for games
+
+        sounds.forEach((sound, index) => {
+            const btn = document.createElement('button');
+            const textColor = sound.textColor || "text-white";
+            
+            // Build button styling
+            btn.className = `sound-btn flex flex-col items-center justify-center p-4 md:p-6 rounded-3xl ${sound.color} ${textColor} shadow-[0_8px_0_var(--tw-shadow-color)] ${sound.shadow} cursor-pointer hover:brightness-110 focus:outline-none transition-opacity duration-200`;
+            
+            btn.innerHTML = `
+                <span class="text-4xl md:text-5xl mb-2 filter drop-shadow-md">${sound.icon}</span>
+                <span class="font-bold text-lg md:text-xl tracking-wide">${sound.name}</span>
+            `;
+
+            // Handle Interaction (Click & Touch)
+            const triggerSound = (e) => {
+                if(e) e.preventDefault(); // Prevent double firing on touch devices
+                
+                // Visual feedback
+                btn.classList.add('active-state');
+                setTimeout(() => btn.classList.remove('active-state'), 100);
+                
+                // Play actual audio file, creating a new Audio object lets you spam the button!
+                const audio = new Audio(sound.url);
+                audio.play().catch(err => console.log("Audio playback failed:", err));
+
+                handleGameLogic(index);
+            };
+
+            btn.triggerSound = triggerSound; // Save for programmatic use in games
+
+            btn.addEventListener('mousedown', triggerSound);
+            btn.addEventListener('touchstart', triggerSound, {passive: false});
+
+            grid.appendChild(btn);
+            buttonElements.push(btn);
+        });
+
+        // --- Game Logic ---
+        let currentMode = 'freeplay';
+        let memorySequence = [];
+        let memoryPlayerStep = 0;
+        let whackScore = 0;
+        let whackActiveIndex = -1;
+        let whackTimer = null;
+        let isPlayingSequence = false;
+
+        const statusEl = document.getElementById('game-status');
+        const modeBtns = {
+            'freeplay': document.getElementById('btn-freeplay'),
+            'memory': document.getElementById('btn-memory'),
+            'whack': document.getElementById('btn-whack')
+        };
+
+        function setMode(mode) {
+            currentMode = mode;
+            // Update UI buttons
+            Object.keys(modeBtns).forEach(k => {
+                modeBtns[k].className = k === mode 
+                    ? "px-4 py-2 bg-green-500 text-white rounded-full font-bold hover:bg-green-600 focus:outline-none ring-2 ring-offset-2 ring-green-500 transition-all" 
+                    : "px-4 py-2 bg-gray-200 text-gray-700 rounded-full font-bold hover:bg-gray-300 focus:outline-none transition-all";
+            });
+
+            // Reset Game States
+            clearInterval(whackTimer);
+            isPlayingSequence = false;
+            buttonElements.forEach(b => b.style.opacity = '1');
+            statusEl.classList.remove('text-red-500');
+            statusEl.classList.add('text-blue-600');
+
+            if (mode === 'freeplay') {
+                statusEl.innerText = "";
+            } else if (mode === 'memory') {
+                startMemoryGame();
+            } else if (mode === 'whack') {
+                startWhackGame();
+            }
+        }
+
+        Object.keys(modeBtns).forEach(k => {
+            modeBtns[k].addEventListener('click', () => setMode(k));
+        });
+
+        async function playMemorySequence() {
+            isPlayingSequence = true;
+            statusEl.innerText = "Watch carefully...";
+            
+            for (let i = 0; i < memorySequence.length; i++) {
+                await new Promise(r => setTimeout(r, 800)); // Pause between sounds
+                const btnIndex = memorySequence[i];
+                buttonElements[btnIndex].triggerSound();
+            }
+            
+            isPlayingSequence = false;
+            statusEl.innerText = "Your turn!";
+        }
+
+        function startMemoryGame() {
+            memorySequence = [];
+            memoryPlayerStep = 0;
+            nextMemoryRound();
+        }
+
+        function nextMemoryRound() {
+            memorySequence.push(Math.floor(Math.random() * sounds.length));
+            memoryPlayerStep = 0;
+            statusEl.innerText = `Level ${memorySequence.length} starting...`;
+            setTimeout(playMemorySequence, 1000);
+        }
+
+        function startWhackGame() {
+            whackScore = 0;
+            let timeLeft = 30;
+            statusEl.innerText = `Score: ${whackScore} | Time: ${timeLeft}s`;
+            
+            whackNext();
+            
+            whackTimer = setInterval(() => {
+                timeLeft--;
+                statusEl.innerText = `Score: ${whackScore} | Time: ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(whackTimer);
+                    statusEl.innerText = `Game Over! Final Score: ${whackScore}`;
+                    statusEl.classList.remove('text-blue-600');
+                    statusEl.classList.add('text-red-500');
+                    whackActiveIndex = -1;
+                    buttonElements.forEach(b => b.style.opacity = '1');
+                }
+            }, 1000);
+        }
+
+        function whackNext() {
+            buttonElements.forEach(b => b.style.opacity = '0.4'); // Dim all
+            whackActiveIndex = Math.floor(Math.random() * sounds.length);
+            buttonElements[whackActiveIndex].style.opacity = '1'; // Highlight active
+        }
+
+        function handleGameLogic(index) {
+            if (currentMode === 'freeplay') return;
+            
+            if (currentMode === 'memory') {
+                if (isPlayingSequence) return; // Ignore clicks while sequence plays
+                
+                if (index === memorySequence[memoryPlayerStep]) {
+                    memoryPlayerStep++;
+                    if (memoryPlayerStep === memorySequence.length) {
+                        statusEl.innerText = "Correct! Get ready for next level...";
+                        setTimeout(nextMemoryRound, 1000);
+                    }
+                } else {
+                    statusEl.innerText = `Game Over! You reached Level ${memorySequence.length}.`;
+                    statusEl.classList.remove('text-blue-600');
+                    statusEl.classList.add('text-red-500');
+                    isPlayingSequence = true; // Lock inputs until restarted
+                }
+            } else if (currentMode === 'whack') {
+                if (index === whackActiveIndex) {
+                    whackScore++;
+                    whackNext();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
